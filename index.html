@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconnaissance des notes de base</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2128;
+            --accent-gold: #d4a574;
+            --accent-copper: #c9784a;
+            --text-primary: #f0f3f6;
+            --text-secondary: #9ca3af;
+            --success: #4ade80;
+            --error: #f87171;
+            --border: #30363d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            background-image: 
+                radial-gradient(ellipse at 20% 0%, rgba(212, 165, 116, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(201, 120, 74, 0.06) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .music-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .copyright {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-type {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold));
+            color: var(--bg-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .chord-display {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: center;
+            margin: 1.5rem 0;
+            letter-spacing: 0.02em;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .input-section {
+            margin-top: 1.5rem;
+        }
+
+        .input-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.125rem;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.15);
+        }
+
+        .answer-input::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            opacity: 0.7;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-copper), var(--accent-gold));
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 165, 116, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .feedback {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            border-radius: 12px;
+            animation: slideIn 0.3s ease;
+            display: none;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .feedback.incorrect {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .feedback-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback.correct .feedback-title {
+            color: var(--success);
+        }
+
+        .feedback.incorrect .feedback-title {
+            color: var(--error);
+        }
+
+        .feedback-text {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .correct-answer {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-top: auto;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-value.correct-stat {
+            color: var(--success);
+        }
+
+        .stat-value.incorrect-stat {
+            color: var(--error);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .welcome-text {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.25rem 1rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .chord-display {
+                font-size: 2.75rem;
+            }
+
+            .card {
+                padding: 1.25rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .stats {
+                gap: 1.5rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="music-icon">🎼</div>
+            <h1>Reconnaissance des notes de base</h1>
+            <p class="subtitle">Environnement diatonique de Do majeur / la mineur naturel</p>
+            <p class="copyright">©2025 André Cayer</p>
+        </header>
+
+        <div id="welcomeScreen" class="card welcome-screen">
+            <p class="welcome-text">
+                Testez votre connaissance des notes de base des accords diatoniques 
+                en Do majeur. Répondez en utilisant les noms français des notes : 
+                <strong>do, ré, mi, fa, sol, la, si</strong>
+            </p>
+            <button class="btn btn-primary start-btn" onclick="startExercise()">
+                🎵 Commencer
+            </button>
+        </div>
+
+        <div id="exerciseScreen" class="hidden">
+            <div class="card">
+                <span id="questionType" class="question-type">Accord à trois sons</span>
+                <div id="chordDisplay" class="chord-display">C</div>
+                <p class="question-text">
+                    Quelles sont les notes de base de cet accord ?
+                </p>
+
+                <div class="input-section">
+                    <label class="input-label" for="answerInput">Votre réponse :</label>
+                    <input 
+                        type="text" 
+                        id="answerInput" 
+                        class="answer-input" 
+                        placeholder="ex: do, mi, sol"
+                        autocomplete="off"
+                        autocapitalize="none"
+                    >
+                    <p class="hint">Séparez les notes par des virgules</p>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="checkAnswer()">Vérifier</button>
+                    <button class="btn btn-secondary" onclick="generateNewQuestion()">Nouvelle question</button>
+                </div>
+
+                <div id="feedback" class="feedback">
+                    <div class="feedback-icon" id="feedbackIcon"></div>
+                    <div class="feedback-title" id="feedbackTitle"></div>
+                    <div class="feedback-text" id="feedbackText"></div>
+                    <div class="correct-answer hidden" id="correctAnswer"></div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalQuestions">0</div>
+                    <div class="stat-label">Questions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value correct-stat" id="correctAnswers">0</div>
+                    <div class="stat-label">Correctes</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value incorrect-stat" id="incorrectAnswers">0</div>
+                    <div class="stat-label">Incorrectes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données des accords selon le texte de référence
+        const chordsData = {
+            'C': {
+                trois: ['do', 'mi', 'sol'],
+                quatre: ['do', 'mi', 'sol', 'la']
+            },
+            'Dm': {
+                trois: ['ré', 'fa', 'la'],
+                quatre: ['ré', 'fa', 'la', 'do']
+            },
+            'Em': {
+                trois: ['mi', 'sol', 'si'],
+                quatre: ['mi', 'sol', 'si', 'ré']
+            },
+            'F': {
+                trois: ['fa', 'la', 'do'],
+                quatre: ['fa', 'la', 'do', 'ré']
+            },
+            'G': {
+                trois: ['sol', 'si', 'ré'],
+                quatre: ['sol', 'si', 'ré', 'fa']
+            },
+            'Am': {
+                trois: ['la', 'do', 'mi'],
+                quatre: ['la', 'do', 'mi', 'sol']
+            },
+            'Bmb5': {
+                trois: ['si', 'ré', 'fa'],
+                quatre: ['si', 'ré', 'fa', 'la']
+            }
+        };
+
+        const chordNames = Object.keys(chordsData);
+        
+        let currentChord = '';
+        let currentType = 'trois'; // 'trois' ou 'quatre'
+        let stats = {
+            total: 0,
+            correct: 0,
+            incorrect: 0
+        };
+
+        function startExercise() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('exerciseScreen').classList.remove('hidden');
+            generateNewQuestion();
+        }
+
+        function generateNewQuestion() {
+            // Alterner le type de question
+            currentType = currentType === 'trois' ? 'quatre' : 'trois';
+            
+            // Choisir un accord aléatoire
+            currentChord = chordNames[Math.floor(Math.random() * chordNames.length)];
+            
+            // Mettre à jour l'affichage
+            document.getElementById('questionType').textContent = 
+                currentType === 'trois' ? 'Accord à trois sons' : 'Accord à quatre sons';
+            document.getElementById('chordDisplay').textContent = currentChord;
+            
+            // Réinitialiser l'input et le feedback
+            document.getElementById('answerInput').value = '';
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('correctAnswer').classList.add('hidden');
+            
+            // Focus sur l'input
+            document.getElementById('answerInput').focus();
+        }
+
+        function normalizeNote(note) {
+            return note.toLowerCase()
+                       .trim()
+                       .normalize('NFD')
+                       .replace(/[\u0300-\u036f]/g, '') // Enlever les accents
+                       .replace(/é/g, 'e')
+                       .replace(/è/g, 'e');
+        }
+
+        function parseAnswer(answer) {
+            // Séparer par virgules ou espaces
+            return answer.split(/[,\s]+/)
+                        .map(note => normalizeNote(note))
+                        .filter(note => note.length > 0);
+        }
+
+        function arraysEqual(arr1, arr2) {
+            if (arr1.length !== arr2.length) return false;
+            const sorted1 = [...arr1].sort();
+            const sorted2 = [...arr2].sort();
+            return sorted1.every((val, idx) => normalizeNote(val) === normalizeNote(sorted2[idx]));
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answerInput').value;
+            const userNotes = parseAnswer(userAnswer);
+            const correctNotes = chordsData[currentChord][currentType];
+            
+            const feedback = document.getElementById('feedback');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+            const correctAnswerDiv = document.getElementById('correctAnswer');
+            
+            stats.total++;
+            
+            if (arraysEqual(userNotes, correctNotes)) {
+                // Réponse correcte
+                stats.correct++;
+                feedback.classList.remove('incorrect');
+                feedback.classList.add('correct', 'show');
+                feedbackIcon.textContent = '✅';
+                feedbackTitle.textContent = 'Correct !';
+                feedbackText.textContent = 'Bravo ! Vous avez trouvé les bonnes notes.';
+                correctAnswerDiv.classList.add('hidden');
+            } else {
+                // Réponse incorrecte
+                stats.incorrect++;
+                feedback.classList.remove('correct');
+                feedback.classList.add('incorrect', 'show');
+                feedbackIcon.textContent = '❌';
+                feedbackTitle.textContent = 'Incorrect';
+                
+                // Expliquer l'erreur
+                let explanation = '';
+                if (userNotes.length === 0) {
+                    explanation = 'Vous n\'avez pas entré de réponse.';
+                } else if (userNotes.length !== correctNotes.length) {
+                    explanation = `Un accord à ${currentType} sons contient exactement ${correctNotes.length} notes. `;
+                    explanation += `Vous avez donné ${userNotes.length} note(s).`;
+                } else {
+                    explanation = 'Certaines notes ne sont pas correctes.';
+                }
+                
+                feedbackText.textContent = explanation;
+                correctAnswerDiv.textContent = 'Réponse : ' + correctNotes.join(', ');
+                correctAnswerDiv.classList.remove('hidden');
+            }
+            
+            // Mettre à jour les statistiques
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('totalQuestions').textContent = stats.total;
+            document.getElementById('correctAnswers').textContent = stats.correct;
+            document.getElementById('incorrectAnswers').textContent = stats.incorrect;
+        }
+
+        // Permettre de valider avec Enter
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('answerInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
